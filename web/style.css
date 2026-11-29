@@ -1,0 +1,173 @@
+/* style.css：AI役員会議おためしの見た目（色・文字・選択肢・吹き出し・スマホ幅）。
+   色と形はYuのサイト（画用紙と墨・差し色いちごソーダ）にそろえている。 */
+
+:root{
+  /* 色 */
+  --paper:#fbf8f1;        /* 地の色（画用紙） */
+  --card:#ffffff;
+  --ink:#17142b;          /* 文字・線（墨） */
+  --ink-sub:#4d4963;      /* 説明文 */
+  --line:#e4ded0;
+  --muted:#f1ece0;        /* 押せないボタン・秘書の吹き出し */
+  --muted-text:#6b6680;
+  --accent:#c2185b;       /* 差し色（白文字で約5.9:1） */
+  --accent-soft:#ffe3ee;  /* 選んだ選択肢の面 */
+  --night:#17142b;        /* 「次の一歩」の箱 */
+  --night-sub:#c9c5de;
+  --accent-lite:#ff9cc0;
+  --focus:#2f6fed;        /* キーボード操作の枠 */
+  /* 役員ごとの色（名札の文字・顔のふち） */
+  --sp-secretary:#5b5f66;
+  --sp-aoi:#b4236b;
+  --sp-cmo:#a14a00;
+  --sp-producer:#6d28d9;
+  --sp-brand:#0f766e;
+  --sp-cfo:#466f0d;
+  --sp-cto:#1d4ed8;
+  --sp-ciso:#9f1239;
+  /* 文字の大きさ */
+  --fs-h1:clamp(23px,6.6vw,34px);
+  --fs-step:17px;
+  --fs-choice:16px;
+  --fs-body:16px;
+  --fs-next:19px;
+  --fs-sub:14px;
+  --fs-note:13px;
+  --fs-tag:11px;
+  /* 余白・形 */
+  --gutter:16px;
+  --max:640px;            /* 中身の最大幅 */
+  --bar-h:52px;
+  --radius:20px;
+  --bubble-r:16px;
+  --tap:44px;             /* 指で押せる最小の大きさ */
+  --btn-h:54px;
+  --choice-h:52px;
+  --av:48px;              /* 吹き出しの横の顔 */
+  --av-hero:40px;         /* 最初の画面の顔の列 */
+  /* 動き */
+  --t-pop:.25s;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:var(--fs-body);line-height:1.7;overflow-x:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+h1,h2,p{margin:0}
+.nowrap{display:inline-block}
+
+/* 上のバー */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;min-height:var(--bar-h);padding:0 var(--gutter);background:var(--paper);border-bottom:1px solid var(--line)}
+.bar a{display:flex;align-items:center;gap:8px;min-height:var(--tap);font-weight:800;font-size:18px;text-decoration:none;color:inherit}
+.bar i{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.bar-title{margin-left:10px;padding-left:10px;border-left:1px solid var(--line);font-size:var(--fs-sub);font-weight:800;color:var(--accent)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+
+/* 最初の画面：何のページか（1文）＋顔の列 */
+.intro{padding:18px 0 6px;scroll-margin-top:var(--bar-h)}
+.made{margin-top:6px;font-size:12px;color:var(--ink-sub)}
+.kicker{font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.04em}
+h1{margin:2px 0 10px;font-size:var(--fs-h1);font-weight:900;line-height:1.35;word-break:auto-phrase}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--accent-soft) 62%)}
+.crew{display:flex;align-items:center;gap:10px;font-size:var(--fs-note);color:var(--ink-sub);font-weight:700}
+.crew-faces{display:flex;flex:none}
+.crew-faces .face{width:var(--av-hero);height:var(--av-hero);margin-left:-8px;border:2px solid var(--card)}
+.crew-faces .face:first-child{margin-left:0}
+
+/* 顔（丸く切り抜く。画像そのものは加工しない） */
+.face{position:relative;flex:none;width:var(--av);height:var(--av);border-radius:50%;overflow:hidden;background:var(--card);border:2.5px solid var(--who,var(--ink))}
+.face img{position:absolute;width:200%;max-width:none;left:-50%;top:-8%}
+.face.secretary img{width:170%;left:-37%;top:-18%}
+.face b{position:absolute;inset:0;display:none;place-items:center;background:var(--who);color:var(--card);font-size:15px;font-weight:800}
+.face.noimg img{display:none}
+.face.noimg b{display:grid}
+
+/* 選ぶ */
+.step{padding:14px 0 6px;scroll-margin-top:calc(var(--bar-h) + 8px)}
+.step h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:var(--fs-step);font-weight:900}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--card);font-size:14px;font-weight:800;flex:none}
+.step.need h2{color:var(--accent)}
+.step.need .num{background:var(--accent)}
+.need-msg{display:none;margin:-4px 0 8px;font-size:var(--fs-sub);font-weight:700;color:var(--accent)}
+.step.need .need-msg{display:block}
+.choices{display:grid;grid-template-columns:1fr;gap:8px;margin:0;padding:0;border:0;min-width:0}
+.choice{position:relative;display:flex;align-items:center;gap:12px;min-height:var(--choice-h);padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-size:var(--fs-choice);font-weight:700;line-height:1.45;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice .mark{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #b9b2a3;background:var(--card);color:transparent;font-size:14px;font-weight:900}
+.choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.choice:has(input:checked) .mark{border-color:var(--accent);background:var(--accent);color:var(--card)} /* 色＋「✓」の形で分かる */
+.choice:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+
+/* 下に付いてくる「会議をはじめる」（片手で押せる位置） */
+.dock{position:sticky;bottom:0;z-index:15;margin-top:18px;padding:10px var(--gutter) calc(12px + env(safe-area-inset-bottom));background:rgba(251,248,241,.96);border-top:1px solid var(--line)}
+.dock-in{max-width:var(--max);margin:0 auto}
+.dock-msg{margin:0 0 6px;font-size:var(--fs-sub);font-weight:700;text-align:center;color:var(--ink-sub);min-height:1.7em}
+.dock-msg b{color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:var(--btn-h);padding:8px 20px;border:2.5px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font-size:17px;font-weight:800;line-height:1.4;text-align:center;text-decoration:none;cursor:pointer}
+.btn-main{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.btn[aria-disabled="true"]{background:var(--muted);border-color:var(--muted);color:var(--muted-text);cursor:not-allowed}
+.safe{margin-top:6px;font-size:12px;color:var(--ink-sub);text-align:center}
+.textlink{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);min-width:var(--tap);padding:0 8px;border:0;background:none;font-size:var(--fs-sub);font-weight:700;color:var(--ink-sub);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+/* 会議 */
+.asked{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 4px;padding:10px 14px;border-radius:14px;background:var(--muted);font-size:var(--fs-sub);font-weight:700}
+.asked span:first-child{color:var(--ink-sub);font-weight:500}
+.board{padding:8px 0 4px}
+.board-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 0 8px}
+.board-head h2{font-size:var(--fs-step);font-weight:900}
+.skip{font-size:12px;color:var(--ink-sub)}
+.talk{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;scroll-margin-top:calc(var(--bar-h) + 12px)}
+.talk.secretary{scroll-margin-top:calc(var(--bar-h) + 112px)} /* 秘書の発言まで動いたとき、上の「あなたの相談」も見えたままにする */
+.talk.show{animation:pop var(--t-pop) ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.talk-body{min-width:0;flex:1}
+.tag{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0 0 3px;font-size:var(--fs-sub);font-weight:800;color:var(--who);line-height:1.4}
+.tag small{font-size:12px;font-weight:600;color:var(--ink-sub)}
+.chip{display:inline-block;padding:0 6px;border-radius:5px;background:var(--ink);color:var(--card);font-size:var(--fs-tag);font-weight:800;line-height:1.8}
+.bubble{position:relative;padding:10px 14px;border:2px solid var(--line);border-radius:4px var(--bubble-r) var(--bubble-r) var(--bubble-r);background:var(--card);font-size:var(--fs-body);line-height:1.7;overflow-wrap:anywhere}
+.talk.secretary .bubble{background:var(--muted);border-color:var(--muted)}
+.typing .bubble{color:var(--ink-sub)}
+.dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--ink-sub);animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* 次の一歩（いちばん持ち帰ってほしいもの） */
+.next{margin:6px 0 0;padding:18px;border-radius:var(--radius);background:var(--night);color:var(--card);scroll-margin-top:calc(var(--bar-h) + 12px)}
+.next.show{animation:pop var(--t-pop) ease-out both}
+.next-label{font-size:13px;font-weight:800;color:var(--accent-lite);letter-spacing:.04em}
+.next-text{margin:6px 0 10px;font-size:var(--fs-next);font-weight:800;line-height:1.6;overflow-wrap:anywhere}
+.next ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.next li{padding:2px 10px;border:1px solid rgba(255,255,255,.35);border-radius:999px;font-size:12px;color:var(--night-sub)}
+
+/* 結果のあと（目立つボタンは1つだけ） */
+.after{margin:18px 0 0;text-align:center}
+.after .btn{max-width:360px;margin:0 auto}
+.after-made{margin:0 0 14px}
+.after-lead{margin:0 0 8px;font-size:var(--fs-sub);font-weight:700;color:var(--ink-sub)}
+
+/* 読み込めないとき */
+.trouble{margin:16px 0;padding:18px;border:2px solid var(--line);border-radius:var(--radius);background:var(--card);text-align:center}
+.trouble strong{display:block;font-size:18px;margin-bottom:4px}
+.trouble p{font-size:var(--fs-sub);color:var(--ink-sub);margin-bottom:12px}
+
+/* 注意書き */
+.foot{padding:20px 0 28px;border-top:1px solid var(--line);margin-top:28px}
+.foot p{font-size:var(--fs-note);color:var(--ink-sub);line-height:1.7}
+
+/* 「選んだ内容を消しました」 */
+.toast{position:fixed;left:50%;top:calc(var(--bar-h) + 10px);transform:translateX(-50%);z-index:30;padding:8px 16px;border-radius:999px;background:var(--ink);color:var(--card);font-size:var(--fs-sub);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+
+/* PC幅：選択肢を2列に */
+@media (min-width:600px){
+  .choices.two{grid-template-columns:1fr 1fr}
+  .intro{padding-top:36px}
+  :root{--av:52px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .talk.show,.next.show{animation:none}
+  .dots i{animation:none;opacity:.6}
+}
