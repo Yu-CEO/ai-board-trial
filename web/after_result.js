@@ -1,6 +1,6 @@
 /**
  * after_result.js：結果のあとの案内（日記への導線・「もう一度えらぶ」・「選んだ内容を消しました」のお知らせ）。
- * 主な関数：init（「もう一度えらぶ」を押したときの動きを登録）・show・hide・showToast
+ * 主な関数：init（「もう一度えらぶ」を押したときの動きを登録）・show・hide・showToast（お知らせ）
  * 導線ボタンのリンク先は index.html に直接書いてある（portal の日記）。
  * 注意書きは index.html の最後に常に表示している。
  * 使うファイル：app.js
@@ -35,10 +35,12 @@
   }
 
   /**
-   * 「選んだ内容を消しました」を少しのあいだ出す。
+   * 短いお知らせ（例：「選んだ内容を消しました」「画像を保存しました」）を少しのあいだ出す。
+   * @param {string} message お知らせの文
    */
-  function showToast() {
+  function showToast(message) {
     var toast = document.getElementById("toast");
+    toast.textContent = message;
     toast.hidden = false;
     setTimeout(function () { toast.hidden = true; }, TOAST_MS);
   }

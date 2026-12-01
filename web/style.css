@@ -45,6 +45,12 @@
   --choice-h:52px;
   --av:48px;              /* 吹き出しの横の顔 */
   --av-hero:40px;         /* 最初の画面の顔の列 */
+  /* 画像で保存・Xに投稿（2番目のボタン）まわり */
+  --btn-sub-h:48px;       /* 2番目のボタンの高さ（44px以上。主ボタン54pxより低くして目立たせない） */
+  --fs-btn-sub:15px;      /* 2番目のボタンの文字（主ボタン17pxより小さく） */
+  --sub-line:#8a8499;     /* 2番目のボタンの枠（白に対して約3.6:1＝部品の境目として読める） */
+  --scrim:rgba(23,20,43,.6); /* 「長押しで保存」の画面の後ろを暗くする色 */
+  --error:#b3261e;        /* 画像を作れなかったときの文字（白・地に対して約6.5:1） */
   /* 動き */
   --t-pop:.25s;
 }
@@ -57,6 +63,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 h1,h2,p{margin:0}
 .nowrap{display:inline-block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* 画面には出さず、読み上げだけ */
 
 /* 上のバー */
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;min-height:var(--bar-h);padding:0 var(--gutter);background:var(--paper);border-bottom:1px solid var(--line)}
@@ -157,7 +164,26 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--accent-
 .foot{padding:20px 0 28px;border-top:1px solid var(--line);margin-top:28px}
 .foot p{font-size:var(--fs-note);color:var(--ink-sub);line-height:1.7}
 
-/* 「選んだ内容を消しました」 */
+/* 画像で保存・Xに投稿（日記ボタンより下・枠だけの控えめなボタン2つ） */
+.share{max-width:360px;margin:20px auto 0;padding-top:14px;border-top:1px dashed var(--line)}
+.share-lead{margin:0 0 8px;font-size:var(--fs-sub);font-weight:700;color:var(--ink-sub)}
+.share-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.share .btn{max-width:none;margin:0} /* .after .btn の幅の上限を、2つ並べるボタンでは外す */
+.btn-sub{min-height:var(--btn-sub-h);padding:6px 8px;border:1.5px solid var(--sub-line);font-size:var(--fs-btn-sub);font-weight:700;gap:6px}
+.btn-sub svg{flex:none;width:18px;height:18px}
+.btn-sub[aria-busy="true"]{color:var(--muted-text);border-color:var(--line);cursor:progress}
+.share-note{margin:8px 0 0;font-size:12px;color:var(--ink-sub);line-height:1.6}
+.share-err{margin:8px 0 0;font-size:var(--fs-sub);font-weight:700;color:var(--error)}
+
+/* 「長押しで保存できます」（iPhone など）。下から出る画面 */
+.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:var(--scrim)}
+.sheet-in{width:100%;max-width:560px;max-height:calc(100vh - 24px);overflow:auto;padding:18px var(--gutter) calc(14px + env(safe-area-inset-bottom));border-radius:var(--radius);background:var(--card);text-align:center}
+.sheet-h{font-size:18px;font-weight:900}
+.sheet-sub{margin:4px 0 12px;font-size:var(--fs-sub);color:var(--ink-sub)}
+.sheet-img img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;-webkit-touch-callout:default;user-select:auto}
+.sheet .btn{margin-top:14px}
+
+/* 「選んだ内容を消しました」などの短いお知らせ */
 .toast{position:fixed;left:50%;top:calc(var(--bar-h) + 10px);transform:translateX(-50%);z-index:30;padding:8px 16px;border-radius:999px;background:var(--ink);color:var(--card);font-size:var(--fs-sub);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 
 /* PC幅：選択肢を2列に */

@@ -1,11 +1,15 @@
 /**
  * app.js：画面の流れだけを書く入口（選ぶ → 会議 → 結果のあと／もう一度）。
  * 細かい処理は各ファイルに任せる：choice_form.js（選ぶ）・find_lines.js と pick_by_weight.js（文と確率）・
- * board_view.js（会議の表示）・after_result.js（結果のあと）。
- * 選んだ内容はこのページの中だけで使い、送らない・保存しない（通信・Cookie・ブラウザの保存領域は使わない）。
+ * board_view.js（会議の表示）・after_result.js（結果のあと）・
+ * count_send.js（来た人数・日記ボタンの数だけ数える）・share_save.js と share_x.js（画像で保存・Xに投稿）。
+ * 選んだ内容はこのページの中だけで使い、送らない・保存しない（Cookie・ブラウザの保存領域は使わない）。
+ * 外に送るのは、来た人数と日記ボタンの数（決まった文字だけ）の2つだけ。画像の保存・Xの投稿・会議・もう一度では送らない。
  */
 (function (root) {
   "use strict";
+
+  var TOAST_ERASED = "選んだ内容を消しました";
 
   /**
    * id から画面の部品を探す。
@@ -34,6 +38,8 @@
     byId("fail-area").hidden = false;
   }
 
+  var shownOfficerIds = []; // 今の結果に出た役員のid。共有画像に載せる人（選んだ内容は持たない）
+
   /**
    * 結果の画面に切り替えて、会議を順に出す。
    * @param {{worry: string, state: string}} selection 選んだ内容
@@ -41,6 +47,7 @@
    */
   function showMeeting(selection, data) {
     var meeting = root.PickByWeight.buildMeeting(data, Math.random);
+    shownOfficerIds = meeting.talks.map(function (talk) { return talk.id; });
     var worryText = root.ChoiceState.labelOf(root.Choices.WORRIES, selection.worry);
     var stateText = root.ChoiceState.labelOf(root.Choices.STATES, selection.state);
     byId("asked-text").textContent = worryText + "／" + stateText;
@@ -81,7 +88,7 @@
     byId("pick-area").hidden = false;
     byId("dock").hidden = false;
     window.scrollTo(0, 0);
-    root.AfterResult.showToast();
+    root.AfterResult.showToast(TOAST_ERASED);
   }
 
   /**
@@ -91,6 +98,10 @@
     root.ChoiceForm.renderCrewFaces();
     root.ChoiceForm.init({ onWorryChosen: function () { root.DomHelper.scrollTo(byId("step-state"), false); } });
     root.AfterResult.init(handleAgain);
+    root.ShareSave.init(function () { return shownOfficerIds; }, root.AfterResult.showToast);
+    root.ShareX.init(byId("post-x"));
+    byId("go-diary").addEventListener("click", root.CountSend.countDiaryClick); // 日記のページはそのまま開く
+    root.CountSend.countPageView();
     byId("start").addEventListener("click", handleStart);
     byId("reload").addEventListener("click", function () { window.location.reload(); });
     byId("board-area").addEventListener("click", function (event) {

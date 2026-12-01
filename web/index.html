@@ -8,10 +8,12 @@
 <!--
   index.html：「AI役員会議おためし」の入口。画面の流れ（選ぶ → 会議 → 結果のあと）の枠だけを書く。
   動きは各 .js ファイルが担当する（READMEの「ファイルの地図」を見る）。
-  外部のフォント・ライブラリ・計測は読み込まない。選んだ内容はどこにも送らない。
+  外部のフォント・ライブラリは読み込まない。選んだ内容はどこにも送らない。
+  数えるのは「来た人数」と「日記ボタンが押された数」だけ（count_plan.js・count_send.js。Cookieなし）。
 -->
-<!-- CSP（コンテンツ・セキュリティ・ポリシー）：このサイトの中のファイルだけを読み込み、外へ送る仕組み（フォーム送信など）を止める設定。選んだ内容を外に出さないため -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<!-- CSP（コンテンツ・セキュリティ・ポリシー）：このサイトの中のファイルだけを読み込み、外へ送る仕組み（フォーム送信など）を止める設定。選んだ内容を外に出さないため。
+     外に足してあるのは計測の送り先（yuceo.goatcounter.com）だけ。data: と blob: は、保存用の画像をブラウザの中で作るためのもの -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://yuceo.goatcounter.com; connect-src https://yuceo.goatcounter.com; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -66,6 +68,16 @@
         <p class="made after-made">AI役員はキャラクターです。会議の文はあらかじめ用意したものです</p>
         <p class="after-lead">Yuと役員の、本物の会議も読めます</p>
         <a class="btn btn-main" id="go-diary" href="https://yu-ceo.github.io/diary/">会議の日記を読む ›</a>
+        <!-- 画像で保存・Xに投稿（日記ボタンより下・控えめ）。画像に入るのは出た役員3人だけ。押しても計測は送らない -->
+        <div class="share" id="share">
+          <p class="share-lead">会議に出た3人を、画像で残せます</p>
+          <div class="share-row">
+            <button type="button" class="btn btn-sub" id="save-img"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="save-label">画像を保存</span></button>
+            <a class="btn btn-sub" id="post-x" target="_blank" rel="noopener noreferrer" href="#">Xに投稿する<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/></svg><span class="sr">（新しいタブで開きます）</span></a>
+          </div>
+          <p class="share-note">保存した画像を添えて投稿できます。<br>画像に、選んだ悩みや会議の文は入りません。</p>
+          <p class="share-err" id="share-err" role="alert" hidden>画像を作れませんでした。もう一度押してください。</p>
+        </div>
         <button type="button" class="textlink" id="again">もう一度えらぶ</button>
       </div>
     </div>
@@ -85,7 +97,7 @@
   <!-- 注意書き（いつも表示） -->
   <footer class="foot">
     <div class="wrap">
-      <p>選んだ内容はどこにも送りません。AI役員はキャラクターで、答えは参考です。投資の助言ではありません。会議の文はあらかじめ用意したものです。</p>
+      <p>選んだ内容はどこにも送りません。来た人数と「会議の日記を読む」が押された数だけを、Cookieを使わない計測で数えています。AI役員はキャラクターで、答えは参考です。投資の助言ではありません。会議の文はあらかじめ用意したものです。</p>
     </div>
   </footer>
 </main>
@@ -96,6 +108,16 @@
     <p class="dock-msg" id="dock-message" aria-live="polite"></p>
     <button type="button" class="btn btn-main" id="start" aria-disabled="true">会議をはじめる</button>
     <p class="safe">選んだ内容はどこにも送りません</p>
+  </div>
+</div>
+
+<!-- 「長押しで保存できます」の画面（iPhone・iPad など） -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden>
+  <div class="sheet-in">
+    <p class="sheet-h" id="sheet-h">長押しで保存できます</p>
+    <p class="sheet-sub">画像を長く押して、出てきたメニューから保存してください。</p>
+    <div class="sheet-img" id="sheet-img"></div>
+    <button type="button" class="btn" id="sheet-close">閉じる</button>
   </div>
 </div>
 
@@ -113,6 +135,12 @@
 <script src="choice_form.js"></script>
 <script src="board_view.js"></script>
 <script src="after_result.js"></script>
+<script src="count_plan.js"></script>
+<script src="count_send.js"></script>
+<script src="share_card_plan.js"></script>
+<script src="share_image.js"></script>
+<script src="share_save.js"></script>
+<script src="share_x.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -48,17 +48,27 @@ test("AC-17: 目立つボタン（btn-main）は、結果のあとの導線に1�
   assert.ok(/class="textlink" id="again"/.test(afterArea));
 });
 
-test("AC-11: 注意書きが、いつも表示される場所に書かれている", () => {
-  assert.ok(html.includes("選んだ内容はどこにも送りません。AI役員はキャラクターで、答えは参考です。投資の助言ではありません。"));
+test("AC-11: 注意書き（計測のことも含む）が、いつも表示される場所に書かれている", () => {
+  const notice = "選んだ内容はどこにも送りません。来た人数と「会議の日記を読む」が押された数だけを、Cookieを使わない計測で数えています。AI役員はキャラクターで、答えは参考です。投資の助言ではありません。";
+  assert.ok(html.includes(notice));
   const footer = html.slice(html.indexOf("<footer"), html.indexOf("</footer>"));
+  assert.ok(footer.includes(notice));
   assert.ok(!/hidden/.test(footer));
+  // 「何も送りません」と書いて数えていることを隠さない
+  assert.ok(!html.includes("何も送りません"));
 });
 
-test("AC-7: 通信・保存・計測に使う仕組みがコードに無い", () => {
-  const forbidden = ["fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "localStorage", "sessionStorage", "indexedDB", "document.cookie", "gtag", "dataLayer", "location.search", "history.pushState"];
+// 通信・保存・計測に使う仕組みの言葉。計測のファイルだけ、送り方の語を例外にする（AC-7・AC-32）
+const FORBIDDEN_WORDS = ["fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "localStorage", "sessionStorage", "indexedDB", "document.cookie", "gtag", "dataLayer", "location.search", "history.pushState"];
+const ALLOWED_WORDS_BY_FILE = { "count_send.js": ["fetch("] };
+
+test("AC-7・AC-32：通信・保存・計測に使う仕組みの言葉は、計測のファイル（count_send.js の fetch のみ）以外に無い", () => {
   helpers.listWebFiles().forEach((name) => {
     const content = helpers.readWeb(name);
-    forbidden.forEach((word) => assert.ok(!content.includes(word), `${name} に ${word} があります`));
+    const allowed = ALLOWED_WORDS_BY_FILE[name] || [];
+    FORBIDDEN_WORDS.filter((word) => !allowed.includes(word)).forEach((word) => {
+      assert.ok(!content.includes(word), `${name} に ${word} があります`);
+    });
   });
 });
 
