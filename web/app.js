@@ -1,7 +1,7 @@
 /**
  * app.js：画面の流れだけを書く入口（選ぶ → 会議 → 結果のあと／もう一度）。
  * 細かい処理は各ファイルに任せる：choice_form.js（選ぶ）・find_lines.js と pick_by_weight.js（文と確率）・
- * board_view.js（会議の表示）・after_result.js（結果のあと）・
+ * board_view.js（会議の表示）・after_result.js（結果のあと）・time_spent.js（かかった時間）・
  * count_send.js（来た人数・日記ボタンの数だけ数える）・share_save.js と share_x.js（画像で保存・Xに投稿）。
  * 選んだ内容はこのページの中だけで使い、送らない・保存しない（Cookie・ブラウザの保存領域は使わない）。
  * 外に送るのは、来た人数と日記ボタンの数（決まった文字だけ）の2つだけ。画像の保存・Xの投稿・会議・もう一度では送らない。
@@ -57,7 +57,16 @@
     byId("dock").hidden = true;
     byId("board-area").hidden = false;
     root.AfterResult.hide();
-    root.BoardView.play(byId("board"), meeting, root.AfterResult.show);
+    root.BoardView.play(byId("board"), meeting, showAfter);
+  }
+
+  /**
+   * 会議が出そろったとき：かかった時間を書いてから、結果のあとの案内を出す。
+   * 画面を押して全部出したときにも呼ばれるので、時間を書くのは案内がまだ隠れているときの1回だけ。
+   */
+  function showAfter() {
+    if (byId("after").hidden) { root.TimeSpent.show(byId("spent-time")); }
+    root.AfterResult.show();
   }
 
   /**
@@ -88,6 +97,7 @@
     byId("pick-area").hidden = false;
     byId("dock").hidden = false;
     window.scrollTo(0, 0);
+    root.TimeSpent.restart(); // 2回目は「もう一度えらぶ」を押した時から測る
     root.AfterResult.showToast(TOAST_ERASED);
   }
 
@@ -106,7 +116,7 @@
     byId("reload").addEventListener("click", function () { window.location.reload(); });
     byId("board-area").addEventListener("click", function (event) {
       if (event.target.closest("a,button")) { return; }
-      root.BoardView.showAll(byId("board"), root.AfterResult.show); // 画面を押すと全部すぐ出す
+      root.BoardView.showAll(byId("board"), showAfter); // 画面を押すと全部すぐ出す
     });
     if (!root.BOARD_LINES) { showTrouble(); } // データが読めなかったとき
   }

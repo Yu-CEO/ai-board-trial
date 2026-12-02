@@ -65,9 +65,13 @@
       </div>
       <div class="board" id="board" aria-live="polite"></div>
       <div id="after" class="after" hidden>
+        <!-- かかった時間（本当に測った時間だけ。送らない・保存しない。time_spent.js） -->
+        <p class="spent">ページを開いてから次の一歩まで <strong id="spent-time">—</strong></p>
         <p class="made after-made">AI役員はキャラクターです。会議の文はあらかじめ用意したものです</p>
         <p class="after-lead">Yuと役員の、本物の会議も読めます</p>
         <a class="btn btn-main" id="go-diary" href="https://yu-ceo.github.io/diary/">会議の日記を読む ›</a>
+        <!-- note への1行（目立たない文字リンク。押しても計測は送らない） -->
+        <p class="after-note"><a class="notelink" id="go-note" href="https://note.com/yu_ceo">1日1.5時間で、AI役員と副業を回す記録は note で ›</a></p>
         <!-- 画像で保存・Xに投稿（日記ボタンより下・控えめ）。画像に入るのは出た役員3人だけ。押しても計測は送らない -->
         <div class="share" id="share">
           <p class="share-lead">会議に出た3人を、画像で残せます</p>
@@ -135,6 +139,7 @@
 <script src="choice_form.js"></script>
 <script src="board_view.js"></script>
 <script src="after_result.js"></script>
+<script src="time_spent.js"></script>
 <script src="count_plan.js"></script>
 <script src="count_send.js"></script>
 <script src="share_card_plan.js"></script>

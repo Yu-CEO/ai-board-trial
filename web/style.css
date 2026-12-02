@@ -154,6 +154,11 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--accent-
 .after .btn{max-width:360px;margin:0 auto}
 .after-made{margin:0 0 14px}
 .after-lead{margin:0 0 8px;font-size:var(--fs-sub);font-weight:700;color:var(--ink-sub)}
+/* かかった時間（第3版）と note への1行。どちらも目立つボタンより控えめにする */
+.spent{margin:0 0 6px;font-size:var(--fs-sub);color:var(--ink-sub)}
+.spent strong{font-size:20px;color:var(--ink)}
+.after-note{margin:6px 0 0}
+.notelink{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 8px;font-size:var(--fs-sub);font-weight:700;color:var(--ink-sub);text-decoration:underline;text-underline-offset:4px}
 
 /* 読み込めないとき */
 .trouble{margin:16px 0;padding:18px;border:2px solid var(--line);border-radius:var(--radius);background:var(--card);text-align:center}
